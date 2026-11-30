@@ -10,6 +10,7 @@ import { useFeedback } from '../../../ui/Feedback';
 import { InlineEdit } from '../../../ui/InlineEdit';
 import { EmptyState } from '../../../ui/Layout';
 import { PdfPreviewDialog } from '../../../ui/PdfPreviewDialog';
+import { SignatureDialog } from '../../../ui/SignatureDialog';
 import { StatusMenu } from '../components/Status';
 import { InvoiceDocument } from '../document/InvoiceDocument';
 import { ClientSection } from '../editor/ClientSection';
@@ -38,6 +39,7 @@ export const InvoiceEditorPage = () => {
   const [openFromToken, setOpenFromToken] = useState(0);
   const [emailing, setEmailing] = useState<null | 'invoice' | 'reminder'>(null);
   const [previewing, setPreviewing] = useState(false);
+  const [signing, setSigning] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
 
   const onChange = useCallback((update: Partial<Invoice>) => updateInvoice(id, update), [id, updateInvoice]);
@@ -177,6 +179,7 @@ export const InvoiceEditorPage = () => {
           </>
         }
         menu={[
+          { label: t('Sign document'), icon: 'pen', onSelect: () => setSigning(true) },
           { label: t('Duplicate as new invoice'), icon: 'copy', onSelect: handleDuplicate },
           { label: t('Send by email'), icon: 'mail', onSelect: () => setEmailing('invoice') },
           ...(invoice.status === 'sent' ? [{ label: t('Send payment reminder'), icon: 'alert' as const, onSelect: () => setEmailing('reminder') }] : []),
@@ -188,6 +191,9 @@ export const InvoiceEditorPage = () => {
             : { label: t('Delete invoice'), icon: 'trash', danger: true, onSelect: handleDelete }
         ]}
       >
+        <Button icon="pen" onClick={() => setSigning(true)} title={t('Sign document')} aria-label={t('Sign document')}>
+          <span className="hidden md:inline">{t('Sign')}</span>
+        </Button>
         <Button icon="copy" onClick={handleDuplicate} title={t('Duplicate as new invoice')} aria-label={t('Duplicate as new invoice')} className="hidden sm:inline-flex">
           <span className="hidden sm:inline">{t('Duplicate')}</span>
         </Button>
@@ -253,6 +259,18 @@ export const InvoiceEditorPage = () => {
           <InvoiceDocument invoice={invoice} profile={store.profile} />
         </PdfPreviewDialog>
       )}
+      {signing && <SignatureDialog
+        key={invoice.id}
+        value={invoice.signature || store.profile.signature}
+        profileSignature={store.profile.signature}
+        onClose={() => setSigning(false)}
+        onApply={(signature, remember) => {
+          onChange({ signature, design: { ...invoice.design, showSignature: true } });
+          if (remember) updateProfile({ signature });
+          setSigning(false);
+        }}
+        preview={signature => <A4Preview><InvoiceDocument invoice={{ ...invoice, signature, design: { ...invoice.design, showSignature: Boolean(signature) } }} profile={store.profile} /></A4Preview>}
+      />}
       {emailing && (
         <EmailDialog
           invoice={invoice}

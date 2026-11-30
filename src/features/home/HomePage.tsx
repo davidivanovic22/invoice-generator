@@ -74,10 +74,11 @@ export const HomePage = () => {
       <h1 className="text-3xl font-bold tracking-tight text-slate-900">{greeting()}</h1>
       <p className="mt-1 text-slate-500">{t('What would you like to do?')}</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <ActionCard icon="file" title={t('New invoice')} text={t('Ready in under a minute. Your details are filled in.')} onClick={() => setDialog('invoice')} accent="bg-gradient-to-br from-indigo-500 to-violet-600" />
         <ActionCard icon="user" title={t('New resume')} text={t('Start from an example or from scratch.')} onClick={() => setDialog('resume')} accent="bg-gradient-to-br from-sky-500 to-cyan-600" />
         <ActionCard icon="sparkle" title={t('Improve my CV')} text={t('Upload your CV. AI checks it and fixes it step by step.')} onClick={() => setDialog('import')} accent="bg-gradient-to-br from-amber-400 to-orange-500" />
+        <ActionCard icon="pen" title={t('Sign document')} text={t('Upload your file and place your signature anywhere on the page.')} onClick={() => navigate('/sign')} accent="bg-gradient-to-br from-emerald-500 to-teal-600" />
       </div>
 
       <RemindersPanel />

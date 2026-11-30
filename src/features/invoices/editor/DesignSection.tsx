@@ -54,10 +54,11 @@ export const DesignSection = ({ invoice, profile, onChange }: Props) => {
           <>
             <SelectField
               label={t('Motif month')}
+              hint={t('Uses the billing period, or the issue date if no single month is specified.')}
               value={design.seasonalMonth ?? 'auto'}
               onChange={(value) => set({ seasonalMonth: value === 'auto' ? null : (value as MonthKey), seasonalVariant: null })}
               options={[
-                { value: 'auto', label: t('Follow issue date ({month})', { month: monthName(seasonal.month) }) },
+                { value: 'auto', label: t('Automatic ({month})', { month: monthName(seasonal.automaticMonth) }) },
                 ...MONTHS.map((month) => ({ value: month, label: monthName(month) }))
               ]}
             />

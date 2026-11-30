@@ -267,9 +267,26 @@ const Bold = ({ view }: TemplateProps) => {
 type Motif = { palette: string[]; names: string[] };
 const catalog = motifCatalog as Record<MonthKey, Motif>;
 
+const monthNames = new Map(
+  ['en-US', 'sr-Latn-RS', 'sr-Cyrl-RS'].flatMap((locale) => {
+    const formatter = new Intl.DateTimeFormat(locale, { month: 'long' });
+    return MONTHS.map((month, index) => [formatter.format(new Date(2026, index, 1)).toLowerCase(), month] as const);
+  })
+);
+
+/** Only infer a single month; free-form notes and multi-month periods use the issue date. */
+const billingMonth = (period: string): MonthKey | undefined => {
+  const value = period.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
+  const named = /^(\p{L}+)(?: \d{4})?$/u.exec(value);
+  if (named) return monthNames.get(named[1]);
+  const numeric = /^(\d{1,2})\s*[./]\s*\d{4}$/.exec(value) ?? /^\d{4}-(\d{2})$/.exec(value);
+  return numeric ? MONTHS[Number(numeric[1]) - 1] : undefined;
+};
+
 export const resolveSeasonal = (invoice: Invoice) => {
   const date = parseIsoDate(invoice.issueDate) ?? new Date();
-  const month = invoice.design.seasonalMonth ?? MONTHS[date.getMonth()];
+  const automaticMonth = billingMonth(invoice.billingPeriod) ?? MONTHS[date.getMonth()];
+  const month = invoice.design.seasonalMonth ?? automaticMonth;
   const motif = catalog[month];
   const count = motif.names.length;
   const variant =
@@ -278,6 +295,7 @@ export const resolveSeasonal = (invoice: Invoice) => {
       : date.getFullYear() % count;
   return {
     month,
+    automaticMonth,
     variant,
     names: motif.names,
     palette: motif.palette,

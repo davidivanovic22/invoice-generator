@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SignatureCanvas from 'react-signature-canvas';
 import { t } from '../i18n';
 import { readImageAsDataUrl } from '../lib/files';
@@ -122,7 +122,7 @@ const trimCanvas = (source: HTMLCanvasElement): string => {
   return target.toDataURL('image/png');
 };
 
-type SignaturePadProps = { value: string; onChange: (value: string) => void };
+type SignaturePadProps = { value: string; onChange: (value: string) => void; onReadyChange?: (ready: boolean) => void };
 
 const INK = '#1e293b';
 const PEN_COLORS = [{ value: INK, label: 'Black ink' }, { value: '#1d4ed8', label: 'Blue ink' }] as const;
@@ -142,7 +142,7 @@ const recolor = (canvas: HTMLCanvasElement, hex: string) => {
   context.putImageData(image, 0, 0);
 };
 
-export const SignaturePad = ({ value, onChange }: SignaturePadProps) => {
+export const SignaturePad = ({ value, onChange, onReadyChange }: SignaturePadProps) => {
   const padRef = useRef<SignatureCanvas | null>(null);
   const darkUi = typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
   const [drawing, setDrawing] = useState(!value);
@@ -150,9 +150,36 @@ export const SignaturePad = ({ value, onChange }: SignaturePadProps) => {
   const uploadRef = useRef<HTMLInputElement>(null);
   const { toast } = useFeedback();
 
+  useEffect(() => { onReadyChange?.(!drawing && Boolean(value)); }, [drawing, value, onReadyChange]);
+
+  // SignaturePad records CSS pixel coordinates. Match the backing canvas to its
+  // displayed width so drawing and exports agree on phones and in dialogs.
+  useLayoutEffect(() => {
+    const pad = padRef.current;
+    if (!drawing || !pad) return;
+    const canvas = pad.getCanvas();
+    const resize = () => {
+      const width = Math.round(canvas.getBoundingClientRect().width);
+      if (!width || width === canvas.width) return;
+      const scale = width / canvas.width;
+      const strokes = pad.toData();
+      for (const stroke of strokes) for (const point of stroke) point.x *= scale;
+      canvas.width = width;
+      pad.clear();
+      pad.fromData(strokes);
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [drawing]);
+
   const save = () => {
     const pad = padRef.current;
-    if (!pad || pad.isEmpty()) return;
+    if (!pad || pad.isEmpty()) {
+      toast(t('Draw your signature first.'), 'info');
+      return;
+    }
     const canvas = pad.getCanvas();
     // Drawn with light ink on the dark theme; documents are white, so store dark ink.
     recolor(canvas, ink);
@@ -177,10 +204,11 @@ export const SignaturePad = ({ value, onChange }: SignaturePadProps) => {
             <span className="pointer-events-none absolute bottom-2 left-6 text-[11px] text-slate-400">{t('Sign above the line with your mouse or finger')}</span>
             <SignatureCanvas
               ref={padRef}
+              clearOnResize={false}
               penColor={darkUi && ink === INK ? '#e2e8f0' : ink}
               minWidth={1}
               maxWidth={2.4}
-              canvasProps={{ width: 520, height: 150, className: 'h-[150px] w-full cursor-crosshair touch-none' }}
+              canvasProps={{ width: 520, height: 150, 'aria-label': t('Draw your signature'), className: 'h-[150px] w-full cursor-crosshair touch-none' }}
             />
           </div>
           <div className="mt-2 flex flex-wrap gap-2">

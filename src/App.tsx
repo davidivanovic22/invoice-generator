@@ -36,10 +36,11 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`;
 
 const AccountingPage = lazy(() => import('./features/accounting/AccountingPage').then(module => ({ default: module.AccountingPage })));
+const SignDocumentPage = lazy(() => import('./features/signing/SignDocumentPage').then(module => ({ default: module.SignDocumentPage })));
 const AccountingShell = () => <div className="min-h-screen bg-slate-50">
   <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-3">
     <NavLink to="/" className="font-semibold">Paperwork</NavLink>
-    <nav className="flex gap-2"><NavLink to="/accounting" className={navClass}>{t('Accounting')}</NavLink><NavLink to="/invoices" className={navClass}>{t('Invoices')}</NavLink><NavLink to="/account" className={navClass}>{t('Account')}</NavLink></nav>
+    <nav className="flex flex-wrap gap-2"><NavLink to="/accounting" className={navClass}>{t('Accounting')}</NavLink><NavLink to="/invoices" className={navClass}>{t('Invoices')}</NavLink><NavLink to="/sign" className={navClass}>{t('Sign documents')}</NavLink><NavLink to="/account" className={navClass}>{t('Account')}</NavLink></nav>
   </header>
   <main><ErrorBoundary><Suspense fallback={<p className="p-6">{t('Loading accounting...')}</p>}><AccountingPage /></Suspense></ErrorBoundary></main>
 </div>;
@@ -272,6 +273,7 @@ const MobileTabBar = () => {
               <Icon name="list" /> {t('All firms')}
             </NavLink>
             <NavLink to="/accounting" className={sheetLink} onClick={close}>{t('Accounting')}</NavLink>
+            <NavLink to="/sign" className={sheetLink} onClick={close}><Icon name="pen" /> {t('Sign documents')}</NavLink>
             <NavLink to="/" className={sheetLink} onClick={close}>
               <Icon name="home" /> {t('Home')}
             </NavLink>
@@ -360,6 +362,7 @@ const Header = ({ onSearch }: { onSearch: () => void }) => (
         <NavLink to="/resumes" className={navClass}>
           {t('Resumes')}
         </NavLink>
+        <NavLink to="/sign" className={navClass} title={t('Sign documents')}>{t('Sign')}</NavLink>
       </nav>
       <button
         type="button"
@@ -458,6 +461,7 @@ const Shell = () => {
             <Route path="/" element={<HomePage />} />
             <Route path="/invoices" element={<InvoiceListPage />} />
             <Route path="/invoices/:id" element={<InvoiceEditorPage />} />
+            <Route path="/sign" element={<Suspense fallback={<p className="p-6">{t('Please wait…')}</p>}><SignDocumentPage /></Suspense>} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/kpo" element={<KpoPage />} />

@@ -66,7 +66,7 @@ export type InvoiceDesign = {
   language: DocLanguage;
   /** False hides the signature on this invoice while preserving the saved image. */
   showSignature?: boolean;
-  /** Seasonal template only: null follows the issue date's month. */
+  /** Seasonal template only: null follows the billing month, falling back to the issue date. */
   seasonalMonth: MonthKey | null;
   /** Seasonal template only: null picks a variant from the year. */
   seasonalVariant: number | null;

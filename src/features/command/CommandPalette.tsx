@@ -44,6 +44,7 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
       { id: 'import-cv', group: t('Create'), icon: 'upload', label: t('Import and improve my CV'), run: go('/resumes?import=1'), keywords: 'ats ai uvoz import' },
       { id: 'home', group: t('Go to'), icon: 'home', label: t('Home'), run: go('/') },
       { id: 'invoices', group: t('Go to'), icon: 'file', label: t('Invoices'), run: go('/invoices') },
+      { id: 'sign', group: t('Go to'), icon: 'pen', label: t('Sign documents'), run: go('/sign'), keywords: 'potpis potpisivanje dokument pdf word docx slika jpg png txt sign signature' },
       { id: 'resumes', group: t('Go to'), icon: 'user', label: t('Resumes'), run: go('/resumes') },
       { id: 'profile', group: t('Go to'), icon: 'building', label: t('Business profile'), run: go('/profile'), keywords: 'firma pib iban logo potpis' },
       { id: 'firms', group: t('Go to'), icon: 'list', label: t('All firms'), run: go('/firms'), keywords: 'firme klijenti knjigovodja nova firma' },

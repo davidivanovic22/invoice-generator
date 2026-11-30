@@ -53,6 +53,9 @@ See [docs/PRODUCTION.md](docs/PRODUCTION.md) for running it for customers.
   - It never invents facts: unknown numbers become `[X%]` placeholders for you to fill in, and skills from the job ad must be confirmed by you.
 
 ### Export
+
+Documents can also be signed with a drawn or uploaded handwritten signature. Use **Sign** in the invoice editor, or **Sign document** on the home page to open your own PDF, Word (.docx), PNG/JPG/WebP image or UTF-8 text file. Click anywhere to place one or more signatures, drag them to move, drag a corner or use the size slider to resize, and zoom for precision. Arrow keys also move a selected signature; Delete removes it. Download the result as a signed PDF. Files are processed locally (up to 20 MB / 200 pages); existing PDFs retain their original text and pages. Word, image and text documents are converted locally to PDF images before signing: check the preview, and export from Word to PDF first when exact Word pagination is essential. Other formats can be saved as PDF in their original application before uploading. Signatures can optionally be saved to the business profile for reuse. This adds a signature image, rather than a certificate-based digital signature.
+
 Invoices, the KPO book, the year report and cover letters download straight to a PDF file (**Download PDF**), with a **Preview** first if you want one. The pages are rendered as A4 images (about 190 dpi), so the file looks exactly like the preview; long invoices continue on further pages, cut between rows.
 
 Resumes still go through the browser's print engine (**Download PDF**, then choose **Save as PDF**), because ATS parsers need the real, selectable text that produces.
@@ -83,7 +86,7 @@ After `npm run build`, set `RELATIONAL_TEST_DB` to the isolated database name pr
 
 ## Development
 
-Requirements: Node 20+.
+Requirements: Node 22.13+ (or Node 24+).
 
 ```bash
 npm install
@@ -92,6 +95,12 @@ npm run test:ci    # unit tests
 npm run typecheck  # TypeScript
 npm run build      # production build in build/
 ```
+
+Start and build run through `scripts/react-scripts.cjs`, which keeps CRA's
+configuration while adapting its legacy middleware hooks and file checks for
+current Node versions. It also skips only the broken dependency source maps
+shipped by `docx-preview`; application source maps stay enabled. Run
+`node --test scripts/cra-compat.test.cjs` to check these compatibility fixes.
 
 ### Project structure
 
